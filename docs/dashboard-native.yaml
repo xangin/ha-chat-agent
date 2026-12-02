@@ -1,0 +1,46 @@
+# HA Chat Agent — native dashboard (gauge + tile + entities). Paste into a dashboard view
+# (Edit dashboard → ⋮ → Raw configuration editor) or as a single card's YAML.
+# Shows only what the official Codex app-server reports; unknown values stay unavailable.
+type: vertical-stack
+cards:
+  - type: horizontal-stack
+    cards:
+      - type: gauge
+        entity: sensor.ha_chat_agent_primary_used
+        name: 5 小時額度
+        min: 0
+        max: 100
+        severity: { green: 0, yellow: 60, red: 85 }
+      - type: gauge
+        entity: sensor.ha_chat_agent_secondary_used
+        name: 每週額度
+        min: 0
+        max: 100
+        severity: { green: 0, yellow: 60, red: 85 }
+  - type: entities
+    title: HA Chat Agent
+    entities:
+      - entity: sensor.ha_chat_agent_primary_resets
+        name: 5 小時額度重置
+        format: relative
+      - entity: sensor.ha_chat_agent_secondary_resets
+        name: 每週額度重置
+        format: relative
+      - entity: sensor.ha_chat_agent_rate_limit_reached
+        name: 額度狀態
+      - entity: sensor.ha_chat_agent_task
+        name: 任務狀態
+      - entity: sensor.ha_chat_agent_mcp
+        name: HA-MCP
+      - entity: binary_sensor.ha_chat_agent_logged_in
+        name: 已登入
+      - type: section
+        label: 今日（本 App 實測，非整個帳號）
+      - entity: sensor.ha_chat_agent_today_input_tokens
+        name: 輸入
+      - entity: sensor.ha_chat_agent_today_cached_tokens
+        name: 快取輸入
+      - entity: sensor.ha_chat_agent_today_output_tokens
+        name: 輸出
+      - entity: sensor.ha_chat_agent_today_turns
+        name: 輪數

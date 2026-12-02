@@ -1,0 +1,3 @@
+#!/command/with-contenv bash
+# $1 = exit code, $2 = signal. s6 restarts the service; recovery marks interrupted turns.
+echo "[server] exited code=${1:-?} signal=${2:-?}"

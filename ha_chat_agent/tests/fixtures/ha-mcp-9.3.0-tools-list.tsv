@@ -1,0 +1,78 @@
+name	readOnlyHint	destructiveHint	params	summary
+ha_get_app	true	-	include_stats,query,repository,slug,source	Get installed or available Home Assistant apps (add-ons), or details for one.
+ha_manage_app	-	true	action,array_patch,auto_update,body,boot,debug,limit,message_limit,message_offset,method,network,offset,options,path,port,python_transform,repository,request_headers,slug,summarize,wait_for_close,watchdog,websocket	Manage Home Assistant apps (add-ons) or proxy an app API.
+ha_list_floors_areas	true	-	area_fields,fields	List floors in the order Home Assistant keeps them, each with their assigned areas nested, plus areas without a floor.
+ha_remove_area_or_floor	-	true	id,kind	Remove a Home Assistant area or floor.
+ha_set_area_or_floor	-	true	aliases,floor_id,humidity_entity_id,icon,id,kind,labels,level,name,order,picture,temperature_entity_id	Create, update or reorder Home Assistant areas or floors.
+ha_manage_pipeline	-	true	action,agent_id,base_pipeline_id,conversation_engine,conversation_id,conversation_language,language,make_preferred,name,pipeline_id,prefer_local_intents,sentence,stt_engine,stt_language,tts_engine,tts_language,tts_voice,wake_word_entity,wake_word_id	Manage Home Assistant Assist pipelines.
+ha_manage_blueprints	-	true	action,confirm,domain,input,overwrite,path,source_url,url,yaml	Manage Home Assistant blueprints — list, read, import, save, delete, or render a standalone config.
+ha_report_issue	true	-	ai_model,client_app,description,fields,report_type,title,tool_call_count,tool_calls,user_comment,user_prompt	Get diagnostics and a finished GitHub issue for a bug, agent feedback or a feature request.
+ha_config_get_calendar_events	true	-	end,entity_id,max_results,start	Get calendar events from a calendar entity within a time range.
+ha_config_remove_calendar_event	-	true	entity_id,recurrence_id,recurrence_range,uid	Delete an event from a calendar.
+ha_config_set_calendar_event	-	true	description,end,entity_id,location,recurrence_id,recurrence_range,rrule,start,summary,uid	Create a new event in a calendar, or update an existing one.
+ha_get_camera_image	true	-	entity_id,height,width	Get a snapshot image from a Home Assistant camera or image entity.
+ha_config_get_category	true	-	category_id,scope	Get category info - list all categories for a scope or get a specific one by ID.
+ha_config_remove_category	-	true	category_id,scope	Delete a Home Assistant category.
+ha_config_set_category	-	true	category_id,icon,name,scope	Create or update a Home Assistant category.
+ha_config_get_automation	true	-	entity_id	Get a Home Assistant automation's stored configuration.
+ha_config_remove_automation	-	true	entity_id,wait	Delete a Home Assistant automation permanently.
+ha_config_set_automation	-	true	BestPracticeKey,MandatoryBPS,category,config,config_hash,enabled,entity_id,python_transform,run_actions,take_control_of_blueprint,wait	Create or update a Home Assistant automation.
+ha_config_delete_dashboard	-	true	url_path	Delete a storage-mode dashboard completely.
+ha_config_get_dashboard	true	-	card_type,describe,entity_id,force_reload,heading,include_config,include_screenshot,list_only,query,url_path,view_path	Get Lovelace dashboards: list them, read one config, or search their cards.
+ha_config_set_dashboard	-	true	BestPracticeKey,MandatoryBPS,config,config_hash,icon,patch,python_transform,require_admin,return_screenshot,show_in_sidebar,title,url_path,view_path	Create or update a Home Assistant dashboard.
+ha_config_list_helpers	true	-	describe,helper_id,helper_type,limit,menu_choice,offset	List Home Assistant helpers of a specific type with their configurations.
+ha_config_set_helper	-	true	BestPracticeKey,MandatoryBPS,abort,action,area_id,category,config,entry_id,flow_id,helper_id,helper_type,icon,labels,menu_choice,name,subentry_id,subentry_type,wait	Create or update Home Assistant helpers: storage types, every helper
+ha_config_get_scene	true	-	limit,offset,query,scene_id,search_in_config	Get a scene's complete configuration, or list and search scenes without scene_id.
+ha_config_remove_scene	-	true	scene_id,wait	Delete a Home Assistant scene.
+ha_config_set_scene	-	true	BestPracticeKey,MandatoryBPS,activate,capture_devices,capture_entities,category,config,config_hash,python_transform,scene_id,wait	Create or update a Home Assistant scene.
+ha_config_get_script	true	-	script_id	Get Home Assistant script configuration.
+ha_config_remove_script	-	true	script_id,wait	Delete a Home Assistant script.
+ha_config_set_script	-	true	BestPracticeKey,MandatoryBPS,category,config,config_hash,python_transform,run,script_id,take_control_of_blueprint,variables,wait	Create or update a Home Assistant script.
+ha_manage_energy_prefs	-	true	config,config_hash,dry_run,include_schema,include_statistics,included_in_stat,mode,name,source,stat_consumption,water	Manage the Home Assistant Energy Dashboard preferences: grid / solar /
+ha_get_entity	true	-	domain,entity_id,exposed_to,platform,unique_id	Get entity registry entries, or without an entity the registry settings and exposed entities.
+ha_remove_entity	-	true	entity_id	Remove one or more entities from the Home Assistant entity registry.
+ha_set_entity	-	true	aliases,area_id,categories,device_class,enabled,entity_id,entity_id_parts,expose_new_entities,expose_to,hidden,icon,label_operation,labels,name,new_device_name,new_entity_id,options,use_device_name,use_entity_name_alias	Update entity registry entries, or without entity_id the registry-wide settings.
+ha_config_list_groups	true	-	limit,offset	List Home Assistant entity groups with their member entities.
+ha_config_remove_group	-	true	object_id,wait	Remove a service-based Home Assistant entity group via the group.remove service.
+ha_config_set_group	-	true	add_entities,all_on,entities,icon,name,object_id,remove_entities,wait	Create or update a service-based Home Assistant entity group via the group.set service.
+ha_get_hacs_info	true	-	action,category,include_releases,installed_only,max_results,offset,query,repository,repository_id,source,status	Get data from Home Assistant's Marketplace, what HACS became in 2026.11.
+ha_manage_hacs	-	true	abort,action,categories,category,config,confirm,confirm_replace_built_in,flow_id,repository,repository_id,show_beta,version	Manage Home Assistant's Marketplace (what HACS became in 2026.11): install, update, remove and add repositories.
+ha_get_history	true	-	core_options,end_time,entity_ids,fields,include_schema,limit,minimal_response,offset,order,period,significant_changes_only,source,start_time,statistic_types,summary	Get historical data from Home Assistant's recorder.
+ha_get_integration	true	-	device_id,diagnostics_data_limit,diagnostics_data_offset,diagnostics_data_path,diagnostics_fields,diagnostics_truncate_at_bytes,domain,entry_id,exact_match,include_diagnostics,include_options,include_schema,include_subentries,include_subentry_schema,include_ws_commands,integration_type,limit,offset,query,subentry_id,subentry_type	Get integration (config entry) information with pagination.
+ha_remove_helpers_integrations	-	true	confirm,helper_type,subentry_id,target,wait	Remove a Home Assistant helper or integration config entry.
+ha_set_integration	-	true	abort,config,domain,enabled,entry_id,expected_device_id,expected_entity_ids,expected_mac,expected_unique_id,flow_id,log_level,log_persistence,menu_choice,reconfigure,subentry_id,subentry_type,ws_command,ws_data	Manage an integration (config entry): enable/disable, add, update options, reconfigure, or send its own commands.
+ha_config_get_label	true	-	label_id	Get label info - list all labels or get a specific one by ID.
+ha_config_remove_label	-	true	label_id	Delete a Home Assistant label.
+ha_config_set_label	-	true	areas,color,description,icon,label_id,name	Create or update a Home Assistant label.
+ha_get_logs	true	-	compact,context_id,device_id,end_time,entity_id,hours_back,level,limit,offset,order,search,slug,source,structured,top_n	Get Home Assistant logs from various sources.
+ha_manage_logs	-	true	action,data,describe,limit,offset	Manage Home Assistant's recorder, its long-term statistics and its logs.
+ha_manage_radio	-	true	action,confirm,device_id,entity_id,params,radio	Manage Home Assistant radios — Z-Wave, Zigbee, Matter, and Thread.
+ha_get_device	true	-	area_id,detail_level,device_id,entity_id,integration,limit,manufacturer,offset	Get device information with pagination, including Zigbee (ZHA/Z2M) and Z-Wave JS devices.
+ha_remove_device	-	true	device_id	Remove an orphaned device from the Home Assistant device registry.
+ha_set_device	-	true	area_id,device_id,disabled_by,labels,name	Update device properties such as name, area, disabled state, or labels.
+ha_config_delete_dashboard_resource	-	true	resource_id	Delete a dashboard resource.
+ha_config_list_dashboard_resources	true	-	include_content,include_hash,limit,offset	List Lovelace dashboard resources (custom cards, themes, CSS/JS).
+ha_config_set_dashboard_resource	-	true	config_hash,content,edits,resource_id,resource_type,url	Create or update a dashboard resource (inline code or external URL).
+ha_get_overview	true	-	detail_level,domains,fields,include_dismissed_repairs,include_entity_id,include_notifications,include_state,limit,max_entities_per_domain,offset	Get AI-friendly system overview with intelligent categorization.
+ha_get_state	true	-	attribute_keys,entity_id,fields	Get current status, state, and attributes of one or more entities (lights, switches, sensors, climate, covers, locks, fans, etc.).
+ha_search	true	-	area_filter,config_time_budget,domain_filter,exact_match,fields,group_by_domain,include_config,include_hidden,limit,offset,per_domain_limit,query,result_fields,search_types,state_filter	Search for entities (lights, sensors, switches, climate, etc.) by name, domain, or area — AND inside automation/script/scene/helper/dashboar
+ha_bulk_control	-	true	action,dry_run,operations,parallel,parameters,selector,timeout_seconds,validate_first	Manage explicit operations or one deterministic structural bulk action.
+ha_call_event	-	true	data,event_type	Execute a custom event on the Home Assistant event bus.
+ha_call_service	-	true	data,domain,entity_id,result_attribute_keys,result_fields,return_response,service,verbose,wait,ws_command	Call any Home Assistant service or one-shot WebSocket command: the catch-all escape hatch.
+ha_get_operation_status	true	-	operation_id,timeout_seconds	Get the status of one or more device operations with real-time WebSocket verification.
+ha_list_services	true	-	detail_level,domain,fields,limit,offset,query,service_fields	List available Home Assistant services with optional pagination and detail control.
+ha_get_system_health	true	-	include,include_dismissed_repairs	Get Home Assistant system health, including Zigbee (ZHA), Z-Wave JS, Thread and Matter networks.
+ha_reload_core	-	true	entry_id,target	Execute a Home Assistant configuration reload without a full restart.
+ha_restart	-	true	confirm,safe_mode	Execute a Home Assistant restart.
+ha_manage_theme	-	true	action,expected_current,force,theme_name,theme_name_dark,value	Manage Home Assistant frontend themes.
+ha_get_todo	true	-	entity_id,status	Get todo lists or items - list all todo lists or get items from a specific list.
+ha_remove_todo_item	-	true	entity_id,item,remove_completed	Remove items from a Home Assistant todo list.
+ha_set_todo_item	-	true	description,due_date,due_datetime,entity_id,item,move_after,rename,status,summary	Create, update or reorder a todo item in Home Assistant.
+ha_get_automation_traces	true	-	context_id,detailed,domain,entity_id,item_id,limit,offset,order,run_id,sections	Get execution traces for automations and scripts to debug issues.
+ha_manage_updates	-	true	abort,action,backup,categories,channel,config,entity_ids,flow_id,include_release_notes,include_skipped,menu_choice,repairs,version	Manage Home Assistant updates (list, get, refresh, install, skip, clear_skipped, set_channel) and Repairs issues (ignore, unignore, fix).
+ha_eval_template	true	-	condition,report_errors,strict,template,timeout,variables	Execute a Jinja2 template render, or an automation condition check, in Home Assistant.
+ha_get_zone	true	-	zone_id	Get zone information - list all zones or get details for a specific one.
+ha_remove_zone	-	true	wait,zone_id	Remove a Home Assistant zone.
+ha_set_zone	-	true	icon,latitude,longitude,name,passive,radius,wait,zone_id	Create or update a Home Assistant zone.
+ha_manage_backup	-	true	action,backup_id,backup_name,confirm,domain,entity_id,include_addons,include_all_addons,include_database,include_folders,include_homeassistant,limit,name,older_than_days,restore_addons,restore_database,restore_folders,safety_backup,scope,settings_file,update_backup_settings	Manage Home Assistant backups — both full HA snapshots AND per-edit auto-backups.
+ha_get_skill_guide	true	-	file	Get the bundled Home Assistant best-practices skill. CALL THIS FIRST before performing matching actions.

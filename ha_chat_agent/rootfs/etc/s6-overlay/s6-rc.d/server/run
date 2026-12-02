@@ -1,0 +1,4 @@
+#!/command/with-contenv bash
+# SUPERVISOR_TOKEN stays in this process for M6 (MQTT service lookup) only.
+# The Claude Code child gets an explicit allowlisted environment (server/src/auth/env.ts).
+exec /usr/local/bin/node /app/server/src/main.ts

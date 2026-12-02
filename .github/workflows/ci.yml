@@ -1,0 +1,70 @@
+# CI: typecheck, tests and image builds on every push. Nothing is pushed to a registry
+# here; releases go through publish-image.yaml.
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: ha_chat_agent
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: ha_chat_agent/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Typecheck (server + web)
+        run: npm run typecheck
+      - name: Unit + integration tests (mock HA-MCP, fake Codex app-server)
+        run: npm test
+      - name: Prebuilt web UI is up to date
+        run: npm run build:web && git diff --exit-code -- web/dist
+      - name: Dependency audit (production)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Secrets never committed
+        run: |
+          ! git grep -nE 'private_[A-Za-z0-9_-]{16,}|sk-(proj-)?[A-Za-z0-9]{20,}' -- . ':!tests/**' ':!**/*.md'
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+          - arch: aarch64
+            platform: linux/arm64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: ha_chat_agent
+          platforms: ${{ matrix.platform }}
+          build-args: BUILD_ARCH=${{ matrix.arch }}
+          push: false
+          load: true
+          tags: local/ha_chat_agent:${{ matrix.arch }}
+      - name: Smoke test inside the image
+        working-directory: .
+        run: |
+          docker run --rm --platform ${{ matrix.platform }} --entrypoint /usr/local/bin/node local/ha_chat_agent:${{ matrix.arch }} -e "
+            const { execFileSync } = require('node:child_process');
+            const fs = require('node:fs');
+            const bin = fs.readdirSync('/app/node_modules/@openai').find((d) => /^codex-linux-/.test(d));
+            const dir = '/app/node_modules/@openai/' + bin + '/vendor';
+            const triple = fs.readdirSync(dir)[0];
+            console.log(execFileSync(dir + '/' + triple + '/bin/codex', ['--version']).toString().trim());
+            console.log(execFileSync('/usr/bin/ffmpeg', ['-version']).toString().split('\n')[0]);
+            if (!fs.existsSync('/app/bin/hca-probe')) throw new Error('probe missing');
+          "

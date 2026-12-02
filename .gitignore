@@ -1,0 +1,36 @@
+# OS / tooling
+.DS_Store
+node_modules/
+.dev-data/
+.claude/
+*.log
+
+# Credentials
+.env
+.env.*
+!.env.example
+auth.json
+options.json
+secrets.yaml
+*.pem
+*.key
+
+# Home Assistant private data
+.storage/
+
+# Local databases and backups
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bak
+*.backup
+
+# Internal development notes (environment-specific; kept locally only)
+docs/FINAL_REPORT.md
+docs/M1_REPORT.md
+docs/MILESTONES.md
+docs/COMPATIBILITY.md
+docs/MCP_CAPABILITIES.md
+docs/evidence/

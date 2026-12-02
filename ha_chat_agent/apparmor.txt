@@ -1,0 +1,143 @@
+#include <tunables/global>
+
+# HA Chat Agent AppArmor profile (enforce).
+#
+# ha_chat_agent        the add-on (s6 + Node server). Reads/writes the HA config
+#                      folder for the policy-checked file tools, minus secrets.
+# ha_chat_agent//hca_agent
+#                      the official Codex binary and anything it would start.
+#                      No access to the HA config folder, the add-on options,
+#                      the server secret, the database or process environments.
+#                      Codex's own shell/patch tools are also switched off in
+#                      code; this profile is the second layer.
+#
+# /app/bin/hca-probe (a copy of `cat`) runs in hca_agent so the add-on can prove
+# these rules at startup (see the "AppArmor" line in the add-on log).
+
+profile ha_chat_agent flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+  #include <abstractions/ssl_certs>
+
+  capability chown,
+  capability dac_override,
+  capability dac_read_search,
+  capability fowner,
+  capability fsetid,
+  capability kill,
+  capability setgid,
+  capability setuid,
+  capability setpcap,
+  capability sys_resource,
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network unix,
+  signal (send) set=(kill,term,int,hup,cont,usr1),
+  signal (receive),
+
+  # s6-overlay (many of these are scripts: the interpreter needs read access)
+  / r,
+  /init rix,
+  /bin/** rix,
+  /usr/bin/** rix,
+  /usr/sbin/** rix,
+  /sbin/** rix,
+  /usr/lib/bashio/** rix,
+  /run/{s6,s6-rc*,service}/** rix,
+  /package/** rix,
+  /command/** rix,
+  /var/** r,
+  /root/** rw,
+  /etc/s6-overlay/** rwix,
+  /run/{,**} rwk,
+  /dev/tty rw,
+  /dev/null rw,
+  /dev/zero r,
+  /dev/{u,}random r,
+  /dev/shm/** rwk,
+  /tmp/** rwk,
+  /etc/** r,
+  /usr/** r,
+  /lib/** mr,
+  /usr/lib/** mr,
+  @{PROC}/ r,
+  @{PROC}/** r,
+  /sys/** r,
+  # Read-only view of this container's own processes (resource diagnostics: /proc/<pid>/stat, status).
+  ptrace (read),
+
+  # Runtime
+  /usr/local/bin/node ix,
+  /usr/local/** r,
+  /app/** r,
+  /data/ r,
+  /data/** rwk,
+  /homeassistant/ r,
+  /homeassistant/** rwk,
+
+  # The server never touches HA secrets either (the file tools refuse them too).
+  deny /homeassistant/secrets.yaml rwklx,
+  deny /homeassistant/**/secrets.yaml rwklx,
+  deny /homeassistant/.storage/** rwklx,
+  deny /homeassistant/.cloud/** rwklx,
+
+  # Official Codex binary and the probe run in the stricter child profile.
+  /app/node_modules/@openai/codex-linux-{x64,arm64}/vendor/*/bin/codex cx -> hca_agent,
+  /app/bin/hca-probe cx -> hca_agent,
+
+  profile hca_agent flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+    #include <abstractions/nameservice>
+    #include <abstractions/ssl_certs>
+
+    network inet stream,
+    network inet6 stream,
+    network inet dgram,
+    network inet6 dgram,
+    network unix,
+    # Supervisor renames the profile (e.g. local_ha_chat_agent), so no peer name here.
+    signal (receive),
+
+    /app/node_modules/@openai/codex-linux-{x64,arm64}/vendor/** rmix,
+    /app/bin/hca-probe rmix,
+    /etc/** r,
+    /usr/share/zoneinfo/** r,
+    /tmp/** rwkm,
+    /var/tmp/ r,
+    /var/tmp/** rwkm,
+    /dev/null rw,
+    /dev/tty rw,
+    /dev/{u,}random r,
+    /dev/shm/** rwk,
+    @{PROC}/@{pid}/{stat,status,maps,mountinfo,cgroup,limits,fd/,task/,task/*/stat,attr/current} r,
+    @{PROC}/sys/kernel/** r,
+    @{PROC}/cpuinfo r,
+    @{PROC}/meminfo r,
+    /sys/fs/cgroup/** r,
+    /sys/devices/system/cpu/** r,
+
+    # Codex home (official config, sessions and its own auth.json).
+    /data/home/ r,
+    /data/home/** rwkm,
+    /data/workspaces/ r,
+    /data/workspaces/** rwkm,
+    /data/uploads/ r,
+    /data/uploads/** r,
+
+    # ---- Everything else is implicitly denied; explicit denies document intent ----
+    deny /homeassistant/** rwklx,
+    deny /data/options.json rwklx,
+    deny /data/app/** rwklx,
+    deny /data/checkpoints/** rwklx,
+    deny /run/s6/container_environment/** rwklx,
+    deny @{PROC}/*/environ r,
+    deny @{PROC}/*/mem rw,
+    deny @{PROC}/*/cmdline r,
+    deny @{PROC}/kcore r,
+    deny /bin/** x,
+    deny /usr/bin/** x,
+    deny /usr/local/bin/** x,
+  }
+}

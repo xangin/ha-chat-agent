@@ -1,0 +1,82 @@
+configuration:
+  log_level:
+    name: Log level
+    description: Add-on log verbosity. All output is redacted before it is written.
+  locale:
+    name: Language
+    description: Interface language and the AI's default reply language.
+  auth_mode:
+    name: AI sign-in
+    description: none = chat disabled; chatgpt = sign in with your ChatGPT account through the official Codex device-code flow (uses your plan); api_key = use the OpenAI API key below (billed per use). The add-on never switches between modes on its own. Restart after changing.
+  openai_api_key:
+    name: OpenAI API key
+    description: Only used when auth_mode is api_key. This field is masked, not encrypted.
+  mcp_url:
+    name: HA-MCP secret URL
+    description: Full URL including the private_ secret path, copied from the HA-MCP app log; prefer the internal host name, e.g. http://81f33d0f-ha-mcp:9583/private_xxx. Kept inside this app only, never given to the AI. Empty = HA tools disabled.
+  model:
+    name: Default model
+    description: Empty = Codex default. Each chat can pick its own model in the UI (from the next message on).
+  effort:
+    name: Effort
+    description: Reasoning effort (minimal to xhigh), for models that support it. Empty = default.
+  permission_mode:
+    name: Permission ceiling
+    description: read_only = every chat is query-only (a chat cannot lift it); confirm / maintenance = follow each chat's mode. With maintenance, items in maintenance_allow skip the card in Ask mode.
+  default_chat_mode:
+    name: Default chat mode
+    description: auto = controls and config changes run, high-risk asks; bypass = everything runs; ask = every change asks; plan = read-only, propose a plan. Each chat can switch at any time next to the input box.
+  max_active_sessions:
+    name: Concurrent chats
+    description: Extra tasks wait in a queue.
+  event_retention_days:
+    name: Event retention (days)
+    description: How long chat events stay in the database.
+  allowed_users:
+    name: Allowed HA users
+    description: HA user IDs or usernames. Empty = the first admin who opens the panel becomes the owner; everyone else is refused.
+  sensitive_paths:
+    name: Extra sensitive paths
+    description: Additional globs (relative to the HA config folder) the agent may never read or write. secrets.yaml, .storage, keys and databases are always blocked.
+  extra_system_prompt:
+    name: Extra instructions
+    description: Appended after the system prompt. Cannot relax rules enforced in code.
+  maintenance_allow:
+    name: Maintenance allow-list
+    description: Run without a card in maintenance mode — tool names (e.g. ha_config_set_automation) or services (e.g. light.turn_on). High-risk actions always ask.
+  high_risk_entities:
+    name: Extra high-risk entities
+    description: Entity IDs that always need a separate confirmation (e.g. a high-power plug switch.heater). Locks, alarms, covers and climate are high-risk by default.
+  notify_on_complete:
+    name: Notify when done
+    description: Create an HA notification when a chat finishes.
+  notify_on_permission:
+    name: Notify when waiting for approval
+    description: Create an HA notification when an action waits for you (open the app to decide; no approval from the notification itself).
+  notify_on_error:
+    name: Notify on failure
+    description: Create an HA notification when a chat fails.
+  notify_threshold:
+    name: Quota alert threshold (%)
+    description: Notify once per reset period when a Codex quota window reaches this percentage. 0 = off.
+  mqtt_enabled:
+    name: MQTT quota sensors
+    description: Publish quota, usage and status entities with MQTT Discovery through the existing Mosquitto. Credentials come from the Supervisor.
+  image_max_edge:
+    name: Image long edge (px)
+    description: Photos are resized on the phone before upload.
+  upload_max_mb:
+    name: Max file size (MB)
+    description: Per attachment.
+  upload_total_max_mb:
+    name: Total attachment storage (MB)
+    description: All attachments together.
+  upload_retention_days:
+    name: Attachment retention (days)
+    description: Older attachments are deleted automatically.
+  video_max_frames:
+    name: Video frames
+    description: Videos are sampled (scene changes + fixed interval) into at most this many frames for the AI.
+  video_max_seconds:
+    name: Max video length (s)
+    description: Longer videos are rejected.

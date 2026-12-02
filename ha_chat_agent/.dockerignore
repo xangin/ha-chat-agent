@@ -1,0 +1,8 @@
+node_modules
+web/src
+web/node_modules
+.dev-data
+tests
+*.log
+dev
+.claude

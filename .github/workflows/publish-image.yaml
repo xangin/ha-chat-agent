@@ -1,0 +1,112 @@
+name: Publish prebuilt App image
+# Builds, tests and pushes ghcr.io/<owner>/ha-chat-agent:<version> (amd64 + aarch64).
+# config.yaml points `image:` here, so Home Assistant pulls this image instead of
+# building locally, and HA backups then hold only the App's data (no image.tar).
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_publish:
+        description: Publish tested amd64 and aarch64 images and the combined manifest
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  publish:
+    name: Publish ${{ matrix.arch }}
+    if: inputs.confirm_publish
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+            runner: ubuntu-latest
+          - arch: aarch64
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: ha_chat_agent/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: ha_chat_agent
+      - run: npm run typecheck
+        working-directory: ha_chat_agent
+      - run: npm test
+        working-directory: ha_chat_agent
+      - name: Build the exact native image
+        env:
+          REPOSITORY: ${{ github.repository }}
+          PLATFORM: ${{ matrix.platform }}
+          HA_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version: "\(.*\)"$/\1/p' ha_chat_agent/config.yaml)"
+          test -n "$version"
+          image="ghcr.io/${REPOSITORY,,}:${version}-${HA_ARCH}"
+          docker build --provenance=false --platform "$PLATFORM" \
+            --build-arg "BUILD_VERSION=${version}" --build-arg "BUILD_ARCH=${HA_ARCH}" \
+            --label "org.opencontainers.image.source=https://github.com/${REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -t "${image}" ha_chat_agent
+          echo "RELEASE_IMAGE=${image}" >> "$GITHUB_ENV"
+      - name: Smoke test inside the image
+        run: |
+          docker run --rm --entrypoint /usr/local/bin/node "$RELEASE_IMAGE" -e "
+            const { execFileSync } = require('node:child_process');
+            const fs = require('node:fs');
+            const bin = fs.readdirSync('/app/node_modules/@openai').find((d) => /^codex-linux-/.test(d));
+            const dir = '/app/node_modules/@openai/' + bin + '/vendor';
+            const triple = fs.readdirSync(dir)[0];
+            console.log(execFileSync(dir + '/' + triple + '/bin/codex', ['--version']).toString().trim());
+            console.log(execFileSync('/usr/bin/ffmpeg', ['-version']).toString().split('\n')[0]);
+            if (!fs.existsSync('/app/bin/hca-probe')) throw new Error('probe missing');
+            if (!fs.existsSync('/app/web/dist/index.html')) throw new Error('web UI missing');
+          "
+      - name: Publish tested architecture image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="${RUNNER_TEMP}/hca-publish-docker"
+          mkdir -m 700 -p "$DOCKER_CONFIG"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$RELEASE_IMAGE"
+          echo "Published $RELEASE_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+  manifest:
+    name: Publish combined manifest
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Combine tested images
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="${RUNNER_TEMP}/hca-manifest-docker"
+          mkdir -m 700 -p "$DOCKER_CONFIG"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          version="$(sed -n 's/^version: "\(.*\)"$/\1/p' ha_chat_agent/config.yaml)"
+          image="ghcr.io/${REPOSITORY,,}:${version}"
+          docker manifest create "$image" "${image}-amd64" "${image}-aarch64"
+          docker manifest annotate "$image" "${image}-aarch64" --os linux --arch arm64 --variant v8
+          docker manifest push "$image"
+          docker manifest inspect "$image" > "$RUNNER_TEMP/hca-manifest.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert {(m["platform"]["os"],m["platform"]["architecture"]) for m in d["manifests"]}=={("linux","amd64"),("linux","arm64")}; print("Verified linux/amd64 and linux/arm64 manifest")' "$RUNNER_TEMP/hca-manifest.json"
+          echo "Published $image (amd64 + aarch64)" >> "$GITHUB_STEP_SUMMARY"

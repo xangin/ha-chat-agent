@@ -1,0 +1,82 @@
+configuration:
+  log_level:
+    name: 記錄等級
+    description: Add-on 日誌詳細程度。所有輸出都會先遮蔽秘密。
+  locale:
+    name: 介面語言
+    description: 聊天介面與 AI 預設回覆語言。
+  auth_mode:
+    name: AI 登入方式
+    description: none＝停用聊天；chatgpt＝以你的 ChatGPT 帳號經官方 Codex 裝置碼登入（使用方案額度）；api_key＝使用下方 OpenAI API Key（依用量計費）。兩種模式之間不會自動切換。變更後需重新啟動。
+  openai_api_key:
+    name: OpenAI API Key
+    description: 僅在 auth_mode 為 api_key 時使用。此欄位只是遮蔽顯示，並非加密。
+  mcp_url:
+    name: HA-MCP 秘密網址
+    description: 從 HA-MCP App 日誌複製完整網址（含 private_ 秘密路徑），建議用內部主機名，例如 http://81f33d0f-ha-mcp:9583/private_xxx。只存在本 App 內，不會交給 AI。留空＝停用 HA 工具。
+  model:
+    name: 預設模型
+    description: 留空＝Codex 官方預設。每個對話可在介面另外選擇，從下一則訊息生效。
+  effort:
+    name: 思考強度
+    description: 推理強度（minimal～xhigh），僅支援的模型有效。留空＝官方預設；每個對話可另外選擇。
+  permission_mode:
+    name: 權限上限
+    description: read_only＝所有對話都只能查詢（最高限制，對話內無法放寬）；confirm／maintenance＝依各對話模式。maintenance 時，「核准」模式下 maintenance_allow 白名單內的項目不必確認。
+  default_chat_mode:
+    name: 新對話的預設模式
+    description: auto＝自動（控制與修改直接執行，高風險才詢問）；bypass＝略過（全部直接執行）；ask＝核准（每個修改都詢問）；plan＝規劃（只查詢並提出計畫）。每個對話可在輸入框左側隨時切換。
+  max_active_sessions:
+    name: 同時執行的對話數
+    description: 超過的任務會排隊。
+  event_retention_days:
+    name: 事件保留天數
+    description: 聊天事件在資料庫保留的天數。
+  allowed_users:
+    name: 允許的 HA 使用者
+    description: HA 使用者 ID 或使用者名稱。留空＝第一個開啟此頁面的管理員成為擁有者，其他人一律拒絕。
+  sensitive_paths:
+    name: 額外的敏感路徑
+    description: Agent 不可讀寫的額外路徑（相對於 HA 設定資料夾的 glob，例如 packages/private/**）。預設清單已包含 secrets.yaml、.storage、金鑰與資料庫。
+  maintenance_allow:
+    name: 維護模式白名單
+    description: maintenance 模式下可自動執行的項目：工具名稱（例如 ha_config_set_automation）或服務（例如 light.turn_on）。高風險操作永遠需要確認。
+  high_risk_entities:
+    name: 額外的高風險實體
+    description: 一律需要逐次確認的實體 ID（例如高功率插座 switch.heater）。鎖、警報、車庫門、空調等已預設為高風險。
+  notify_on_complete:
+    name: 完成時通知
+    description: 對話完成時建立 HA 通知。
+  notify_on_permission:
+    name: 等待核准時通知
+    description: 有操作等待你核准時建立 HA 通知（點通知開啟本 App 確認，不能從通知直接允許）。
+  notify_on_error:
+    name: 失敗時通知
+    description: 對話失敗時建立 HA 通知。
+  notify_threshold:
+    name: 額度提醒門檻（%）
+    description: Codex 額度使用達此百分比時通知一次（每個重置週期一次）。0＝關閉。
+  mqtt_enabled:
+    name: MQTT 額度 sensor
+    description: 透過現有 Mosquitto 以 MQTT Discovery 建立額度、用量、狀態實體。帳密由 Supervisor 自動提供。
+  image_max_edge:
+    name: 圖片長邊上限（px）
+    description: 上傳前在手機端壓縮。
+  upload_max_mb:
+    name: 單檔上限（MB）
+    description: 單一附件大小上限。
+  upload_total_max_mb:
+    name: 附件總容量上限（MB）
+    description: 所有附件合計上限。
+  upload_retention_days:
+    name: 附件保留天數
+    description: 超過天數的附件自動刪除。
+  video_max_frames:
+    name: 影片抽樣影格數
+    description: 影片會以畫面變化＋固定間隔抽出最多這麼多張影格送給 AI。
+  video_max_seconds:
+    name: 影片長度上限（秒）
+    description: 較長的影片會被拒絕。
+  extra_system_prompt:
+    name: 補充提示詞
+    description: 附加在系統提示詞之後的說明。無法放寬程式強制的安全規則。

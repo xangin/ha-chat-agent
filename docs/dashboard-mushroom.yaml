@@ -1,0 +1,66 @@
+# HA Chat Agent — Mushroom + custom:button-card dashboard.
+# Requires (HACS): Mushroom, button-card. Colours: <60% green, <85% orange, otherwise red,
+# grey when the value is unknown/unavailable (never guessed).
+type: vertical-stack
+cards:
+  - type: custom:mushroom-title-card
+    title: HA Chat Agent
+    subtitle: "{{ states('sensor.ha_chat_agent_task') }}"
+  - type: horizontal-stack
+    cards:
+      - &quota
+        type: custom:button-card
+        entity: sensor.ha_chat_agent_primary_used
+        name: 5 小時
+        show_state: false
+        show_icon: false
+        custom_fields:
+          pct: |
+            [[[ const v = parseFloat(entity?.state); return isNaN(v) ? '—' : `${Math.round(v)}%`; ]]]
+          bar: |
+            [[[
+              const v = parseFloat(entity?.state);
+              const c = isNaN(v) ? 'var(--disabled-color)' : v < 60 ? 'var(--green-color, #43a047)' : v < 85 ? 'var(--orange-color, #fb8c00)' : 'var(--red-color, #e53935)';
+              const w = isNaN(v) ? 0 : Math.min(100, v);
+              return `<div style="height:8px;border-radius:4px;background:var(--divider-color)"><div style="height:8px;border-radius:4px;width:${w}%;background:${c}"></div></div>`;
+            ]]]
+          reset: |
+            [[[
+              const id = entity.entity_id.replace('_used', '_resets');
+              const r = states[id]?.state;
+              if (!r || r === 'unknown' || r === 'unavailable') return '重置：未知';
+              const m = Math.max(0, Math.round((new Date(r) - Date.now()) / 60000));
+              return m >= 1440 ? `${Math.floor(m / 1440)} 天 ${Math.floor((m % 1440) / 60)} 小時後重置` : `${Math.floor(m / 60)} 小時 ${m % 60} 分後重置`;
+            ]]]
+        styles:
+          card: [padding: 12px]
+          grid:
+            - grid-template-areas: '"n pct" "bar bar" "reset reset"'
+            - grid-template-columns: 1fr auto
+            - row-gap: 6px
+          name: [justify-self: start, font-weight: 600]
+          custom_fields:
+            pct: [justify-self: end, font-size: 20px, font-weight: 700]
+            reset: [justify-self: start, font-size: 12px, color: var(--secondary-text-color)]
+      - <<: *quota
+        entity: sensor.ha_chat_agent_secondary_used
+        name: 每週
+  - type: custom:mushroom-chips-card
+    chips:
+      - type: template
+        icon: mdi:robot
+        content: "{{ states('sensor.ha_chat_agent_task') }}"
+        icon_color: >-
+          {% set s = states('sensor.ha_chat_agent_task') %}
+          {{ 'blue' if s == 'running' else 'orange' if s == 'waiting_permission' else 'red' if s in ['error','offline'] else 'grey' if s in ['unknown','unavailable'] else 'green' }}
+      - type: template
+        icon: mdi:connection
+        content: HA-MCP
+        icon_color: "{{ 'green' if is_state('sensor.ha_chat_agent_mcp','connected') else 'grey' if states('sensor.ha_chat_agent_mcp') in ['unknown','unavailable'] else 'red' }}"
+      - type: template
+        icon: mdi:account-check
+        content: "{{ '已登入' if is_state('binary_sensor.ha_chat_agent_logged_in','on') else '未登入' }}"
+        icon_color: "{{ 'green' if is_state('binary_sensor.ha_chat_agent_logged_in','on') else 'red' }}"
+      - type: template
+        icon: mdi:counter
+        content: "今日 {{ states('sensor.ha_chat_agent_today_turns') }} 輪"

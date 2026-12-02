@@ -1,0 +1,12 @@
+# Gitleaks configuration: the default rule set plus a narrow allowlist for the
+# obviously fake values that the redaction tests use on purpose.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fake credentials used by redaction tests"
+regexTarget = "match"
+regexes = [
+  '''sk-proj-abcdefghijklmnopqrstuv''',
+  '''private_EXAMPLEexampleEXAMPLE0''',
+]

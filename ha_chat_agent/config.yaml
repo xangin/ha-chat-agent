@@ -1,0 +1,90 @@
+name: HA Chat Agent
+version: "0.7.0"
+slug: ha_chat_agent
+description: >-
+  Mobile-first AI chat agent for Home Assistant. Runs the official,
+  unmodified OpenAI Codex (codex app-server) with your ChatGPT account
+  and uses your existing HA-MCP server. Not affiliated with OpenAI.
+url: "https://github.com/xangin/ha-chat-agent"
+image: ghcr.io/xangin/ha-chat-agent
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: manual
+ingress: true
+ingress_port: 8099
+ingress_stream: true
+panel_icon: mdi:robot-outline
+panel_title: HA Chat Agent
+panel_admin: true
+apparmor: true
+services:
+  - mqtt:want
+# HA config is mounted read-write (decision D3). Codex's own shell/patch tools
+# are switched off; all file access goes through the add-on's policy-checked
+# tools, and the AppArmor child profile denies secrets to the Codex process.
+map:
+  - type: homeassistant_config
+    read_only: false
+backup_exclude:
+  - "home/.codex/auth.json"
+  - "home/.codex/log*"
+  - "uploads/*"
+  - "workspaces/*"
+options:
+  log_level: info
+  locale: zh-Hant
+  auth_mode: none
+  permission_mode: confirm
+  default_chat_mode: auto
+  max_active_sessions: 1
+  event_retention_days: 30
+  allowed_users: []
+  sensitive_paths: []
+  maintenance_allow: []
+  high_risk_entities: []
+  notify_on_complete: false
+  notify_on_permission: true
+  notify_on_error: true
+  notify_threshold: 0
+  mqtt_enabled: true
+  image_max_edge: 2048
+  upload_max_mb: 50
+  upload_total_max_mb: 500
+  upload_retention_days: 7
+  video_max_frames: 12
+  video_max_seconds: 120
+schema:
+  log_level: list(trace|debug|info|warning|error)
+  locale: list(zh-Hant|en)
+  auth_mode: list(none|chatgpt|api_key)
+  openai_api_key: password?
+  mcp_url: password?
+  model: str?
+  effort: list(minimal|low|medium|high|xhigh)?
+  permission_mode: list(read_only|confirm|maintenance)
+  default_chat_mode: list(auto|bypass|ask|plan)
+  max_active_sessions: int(1,4)
+  event_retention_days: int(1,365)
+  allowed_users:
+    - str
+  sensitive_paths:
+    - str
+  maintenance_allow:
+    - str
+  high_risk_entities:
+    - str
+  notify_on_complete: bool
+  notify_on_permission: bool
+  notify_on_error: bool
+  notify_threshold: int(0,100)
+  mqtt_enabled: bool
+  image_max_edge: int(512,4096)
+  upload_max_mb: int(1,500)
+  upload_total_max_mb: int(10,5000)
+  upload_retention_days: int(1,365)
+  video_max_frames: int(1,30)
+  video_max_seconds: int(5,600)
+  extra_system_prompt: str?

@@ -1,0 +1,13 @@
+#!/command/with-contenv bash
+# Prepare /data layout and permissions. Runs once per container start, as root.
+set -euo pipefail
+umask 077
+mkdir -p /data/app /data/home/.codex /data/home/.tmp /data/workspaces /data/checkpoints /data/uploads
+chmod 700 /data/app /data/home /data/home/.codex /data/checkpoints /data/workspaces
+# ffmpeg runs as nobody and must reach upload files (names are random ids).
+chmod 711 /data/uploads
+if [ ! -s /data/app/server_secret ]; then
+  head -c 32 /dev/urandom > /data/app/server_secret
+fi
+chmod 600 /data/app/server_secret
+echo "[init-hca] data directories ready"
